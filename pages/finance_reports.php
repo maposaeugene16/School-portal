@@ -1,4 +1,4 @@
-<?php
+<?php if(!defined('MAVAMBO_APP')){http_response_code(404);exit;}
 $pdo=db();
 $year=filter_var($_GET['year']??date('Y'),FILTER_VALIDATE_INT);
 if(!$year||$year<2000||$year>2100)$year=(int)date('Y');

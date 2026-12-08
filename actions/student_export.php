@@ -15,9 +15,11 @@ if (in_array($status,['Active','Transferred','Withdrawn','Graduated'],true)) { $
 if (in_array($sex,['F','M'],true)) { $where[]='sex=:sex'; $params['sex']=$sex; }
 $sql='SELECT admission_no,first_name,last_name,form_level,stream,sex,status FROM students'.($where?' WHERE '.implode(' AND ',$where):'').' ORDER BY form_level,stream,last_name,first_name';
 $stmt=db()->prepare($sql); $stmt->execute($params);
+audit_log('students.directory_exported','students',null,['form_filter'=>$form?:null,'status_filter'=>in_array($status,['Active','Transferred','Withdrawn','Graduated'],true)?$status:null,'sex_filter'=>in_array($sex,['F','M'],true)?$sex:null,'search_applied'=>$query!=='']);
 header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="mavambo-learners-'.date('Y-m-d').'.csv"');
 header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store, private');
 $out=fopen('php://output','wb');
 fwrite($out,"\xEF\xBB\xBF");
 $sanitize=static function($value): string {

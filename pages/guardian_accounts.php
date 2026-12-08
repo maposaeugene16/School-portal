@@ -1,4 +1,4 @@
-<?php
+<?php if(!defined('MAVAMBO_APP')){http_response_code(404);exit;}
 $pdo=db();$contacts=$pdo->query("SELECT sg.id,sg.full_name,sg.relationship,sg.phone,sg.email,sg.consent_status,s.admission_no,s.first_name,s.last_name,l.user_id,u.full_name AS account_name,u.email AS account_email,u.active FROM student_guardians sg JOIN students s ON s.id=sg.student_id LEFT JOIN guardian_user_links l ON l.guardian_id=sg.id LEFT JOIN users u ON u.id=l.user_id ORDER BY sg.full_name,s.last_name,s.first_name")->fetchAll();$guardianUsers=$pdo->query("SELECT id,full_name,email,active FROM users WHERE role='Guardian' ORDER BY full_name")->fetchAll();
 ?>
 <section class="panel info-panel"><h2>Guardian portal access</h2><p>Only link a guardian after the school has verified their authority and recorded granted consent. A guardian can see records for the learner contacts linked to that account. Guardian accounts must change their temporary password at first sign-in.</p></section>

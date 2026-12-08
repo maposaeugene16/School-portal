@@ -1,0 +1,10 @@
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(pages|includes|database)(/|$) - [R=404,L]
+</IfModule>
+<IfModule mod_authz_core.c>
+<FilesMatch "(^\.|^(config|config\.local)\.php$|\.(log|sql|md|ps1|vbs|ini|conf|env)$)">
+Require all denied
+</FilesMatch>
+</IfModule>

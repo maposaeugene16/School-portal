@@ -30,7 +30,19 @@ function current_user(): ?array {
     $stmt->execute(['id'=>$id]);
     $user = $stmt->fetch() ?: null;
     if (!$user) unset($_SESSION['user_id']);
+    if ($user && !empty($user['must_change_password'])) {
+        $requestPath = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        $requestPath = is_string($requestPath) ? $requestPath : '/';
+        if (!password_change_route_allowed($requestPath)) {
+            http_response_code(403);
+            exit('Change your temporary password before using this action.');
+        }
+    }
     return $user;
+}
+
+function password_change_route_allowed(string $requestPath): bool {
+    return in_array($requestPath, ['/', '/index.php', '/actions/change_password.php', '/actions/logout.php'], true);
 }
 
 function csrf_token(): string {

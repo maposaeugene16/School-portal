@@ -1,4 +1,4 @@
-<?php
+<?php if(!defined('MAVAMBO_APP')){http_response_code(404);exit;}
 $tab=(string)($_GET['tab']??'profile');if(!in_array($tab,['profile','users','guardians','backups','health'],true))$tab='profile';
 $school=db()->query('SELECT * FROM school_profile WHERE id=1')->fetch() ?: ['school_name'=>'','school_code'=>'','school_type'=>'Government','province'=>'','district'=>'','address'=>'','phone'=>'','email'=>'','website'=>''];
 ?>

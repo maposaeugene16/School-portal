@@ -29,16 +29,23 @@ try {
     $stmt = $pdo->prepare("INSERT INTO users (full_name,email,password_hash,role) VALUES (:name,:email,:hash,'Administrator')");
     $stmt->execute(['name'=>$name,'email'=>$email,'hash'=>password_hash($password, PASSWORD_DEFAULT)]);
     $id = (int)$pdo->lastInsertId();
+    $_SESSION['user_id'] = $id;
+    audit_log('admin.first_account_created','users',$id,['role'=>'Administrator']);
     $pdo->commit();
     session_regenerate_id(true);
     $_SESSION['user_id'] = $id;
     unset($_SESSION['csrf_token']);
-    audit_log('admin.first_account_created','users',$id,['role'=>'Administrator']);
     header('Location: /'); exit;
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
+    unset($_SESSION['user_id']);
     $message = $e->getCode() === '23000' ? 'An account with that email already exists.' : 'Could not create the administrator account. Please check the database and try again.';
     require __DIR__ . '/../includes/auth_views.php'; render_auth_page('setup', $message);
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    unset($_SESSION['user_id']);
+    error_log('First administrator setup failed: '.$e->getMessage());
+    require __DIR__ . '/../includes/auth_views.php'; render_auth_page('setup', 'Could not create the administrator account. Please check the database and try again.');
 } finally {
     $pdo->query("SELECT RELEASE_LOCK('mavambo_first_admin')");
 }

@@ -1,4 +1,4 @@
-<?php
+<?php if(!defined('MAVAMBO_APP')){http_response_code(404);exit;}
 $pdo=db();$scales=$pdo->query('SELECT id,name,level,active FROM grading_scales ORDER BY level,name')->fetchAll();$selectedScale=filter_var($_GET['scale_id']??null,FILTER_VALIDATE_INT);if(!$selectedScale&&$scales)$selectedScale=(int)$scales[0]['id'];$bands=[];$currentScale=null;foreach($scales as $scale)if((int)$scale['id']===$selectedScale)$currentScale=$scale;if($currentScale){$stmt=$pdo->prepare('SELECT * FROM grading_bands WHERE scale_id=:id ORDER BY lower_percentage DESC');$stmt->execute(['id'=>$selectedScale]);$bands=$stmt->fetchAll();}
 ?>
 <section class="panel info-panel academic-note"><h2>School grading scales</h2><p>Set the grade labels and percentage ranges approved by your school. The portal does not install assumed ZIMSEC boundaries. A learner report uses the active scale for that learner’s O-Level or A-Level form.</p></section>

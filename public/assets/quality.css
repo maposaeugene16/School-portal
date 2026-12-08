@@ -1,0 +1,114 @@
+/* Shared visual polish for the Mavambo SchoolOS workspace. */
+:root {
+  --ink: #18352c;
+  --muted: #667a70;
+  --line: #dfe9e2;
+  --green: #216c50;
+  --green-dark: #164b39;
+  --mint: #eaf4ed;
+  --bg: #f4f7f4;
+  --focus: #4a9a70;
+  --surface-shadow: 0 8px 24px rgb(21 54 39 / 5%);
+}
+
+body { color: var(--ink); line-height: 1.55; }
+.sidebar { background: #fbfdfb; border-color: #dce7df; max-height: 100vh; max-height: 100dvh; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #afc5b6 #fbfdfb; }
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-track { background: #fbfdfb; }
+.sidebar::-webkit-scrollbar-thumb { border: 2px solid #fbfdfb; border-radius: 8px; background: #afc5b6; }
+.brand { margin-bottom: 22px; }
+.brand-mark { box-shadow: 0 5px 12px rgb(22 75 57 / 18%); }
+.brand-mark:after { content: none; }
+.school-switch { background: #fff; border-color: #e2ebe5; }
+.nav-list { gap: 4px; }
+.nav-link { border-radius: 9px; }
+.nav-link.active { background: #e8f3eb; color: #185a40; box-shadow: inset 3px 0 #2c8159; }
+.nav-link:focus-visible, .brand a:focus-visible, .topbar a:focus-visible,
+.sidebar a:focus-visible, .button:focus-visible, button:focus-visible,
+.primary-button:focus-visible, .outline-button:focus-visible, .text-button:focus-visible {
+  outline: 3px solid rgb(74 154 112 / 40%);
+  outline-offset: 2px;
+}
+.topbar { background: rgb(255 255 255 / 96%); border-color: #dfe9e2; }
+.breadcrumb { color: #63766c; }
+.content { padding-top: 38px; padding-bottom: 28px; }
+.welcome-row, .page-heading { margin-bottom: 28px; }
+.eyebrow { color: #687d71; letter-spacing: 1.25px; }
+.welcome-row h1, .page-heading h1 { color: #18382d; letter-spacing: -.7px; line-height: 1.2; }
+.wave-mark { width: 25px; height: 25px; margin-left: 3px; border-radius: 7px; vertical-align: -3px; box-shadow: 0 3px 8px rgb(22 75 57 / 16%); }
+.subheading, .page-heading p { color: #687b71; }
+.stat-card, .panel, .stat-strip, .feature-card, .info-panel, .settings-panel {
+  border-color: #e0e9e3;
+  border-radius: 13px;
+  box-shadow: var(--surface-shadow);
+}
+.stat-card { padding: 19px 20px 17px; }
+.stat-label { color: #65796e; }
+.stat-value { color: #173b2c; }
+.panel { padding: 22px; }
+.panel-heading h2, .feature-card h2, .info-panel h2, .settings-panel h2 { color: #1c3b2f; }
+.panel-heading p, .feature-card p, .info-panel p, .settings-panel > p { color: #64776d; }
+.learners-panel { padding: 20px 21px 5px; }
+.data-table th { color: #596f63; background: #f5f9f6; border-color: #e6eee8; }
+.data-table td { color: #40594b; border-color: #e8eee9; }
+.data-table tbody tr:hover { background: #f7faf8; }
+.primary-button, .outline-button, .compact-button, .text-button { transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.primary-button { min-height: 42px; border-radius: 8px; background: #216c50; box-shadow: 0 3px 8px rgb(33 108 80 / 16%); }
+.primary-button:hover { background: #18573f; box-shadow: 0 5px 12px rgb(33 108 80 / 20%); }
+.outline-button { border-radius: 8px; color: #3f5d4c; }
+.outline-button:hover { background: #f4f8f5; border-color: #a8c5b2; }
+.search-box, .select-control { background: #fff; border-color: #d8e4dc; border-radius: 8px; }
+.search-box:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px rgb(74 154 112 / 14%); }
+input, select, textarea { accent-color: var(--green); }
+.student-form input, .student-form select, .student-form textarea,
+.settings-grid input, .settings-grid select, .inline-form input, .inline-form select,
+.compact-form input, .compact-form select, .compact-form textarea, .account-form input,
+.attendance-filter input, .attendance-filter select, .attendance-status, .attendance-note,
+.fee-schedule-form input, .fee-schedule-form select, .fee-transaction-form input,
+.fee-transaction-form select, .report-filter select, .settings-form textarea,
+.report-comment-form textarea, .reverse-form input {
+  border-color: #d5e2d9;
+  border-radius: 8px;
+  color: #294536;
+}
+.student-form input:focus, .student-form select:focus, .student-form textarea:focus,
+.settings-grid input:focus, .settings-grid select:focus, .inline-form input:focus,
+.inline-form select:focus, .compact-form input:focus, .compact-form select:focus,
+.compact-form textarea:focus, .account-form input:focus, .attendance-filter input:focus,
+.attendance-filter select:focus, .attendance-status:focus, .attendance-note:focus,
+.fee-schedule-form input:focus, .fee-schedule-form select:focus,
+.fee-transaction-form input:focus, .fee-transaction-form select:focus,
+.report-filter select:focus, .settings-form textarea:focus, .report-comment-form textarea:focus {
+  outline: 0;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgb(74 154 112 / 15%);
+}
+.student-form label, .settings-grid label, .inline-form label, .compact-form label,
+.account-form label, .attendance-filter label, .fee-schedule-form label,
+.fee-transaction-form label, .report-filter label { color: #455f50; }
+.alert { border-radius: 9px; }
+.modal { border: 1px solid #e1eae4; border-radius: 16px; box-shadow: 0 24px 80px rgb(10 34 28 / 22%); }
+.empty-state { color: #294536; }
+.empty-state p { color: #64786d; }
+.footer { color: #718177; }
+.auth-card { border-radius: 18px; box-shadow: 0 20px 64px rgb(25 59 44 / 10%); }
+.auth-card h1 { color: #18382d; }
+.auth-subtitle { color: #61766b; }
+.auth-form label { color: #405b4b; }
+.auth-form input { min-height: 44px; border-color: #d5e2d9; border-radius: 8px; font-size: 14px; }
+.auth-form input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgb(74 154 112 / 15%); }
+.auth-submit { border-radius: 8px; }
+
+@media (max-width: 1100px) {
+  .content { padding-top: 30px; }
+}
+@media (max-width: 760px) {
+  .content { padding: 22px 16px 24px; }
+  .welcome-row, .page-heading { margin-bottom: 22px; }
+  .panel { padding: 17px; }
+  .stat-card { padding: 15px; }
+  .data-table th, .data-table td { padding: 11px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

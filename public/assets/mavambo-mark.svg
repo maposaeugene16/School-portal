@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Mavambo SchoolOS emblem</title>
+  <rect width="64" height="64" rx="16" fill="#164b39"/>
+  <path d="M32 8.5 50.5 15v14.2c0 13.1-7.5 21.8-18.5 27.3C21 51 13.5 42.3 13.5 29.2V15L32 8.5Z" fill="#1d6047" stroke="#8fbd80" stroke-width="1.5"/>
+  <path d="M23 27a9 9 0 0 1 18 0" fill="none" stroke="#f3bd57" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 13.5v4M21.3 18.1l2.7 2.7m16-2.7-2.7 2.7" fill="none" stroke="#f3bd57" stroke-width="2" stroke-linecap="round"/>
+  <path d="M19 30.5c5.2-.2 9.6 1.2 13 4.2 3.4-3 7.8-4.4 13-4.2v12.8c-5.2-.1-9.6 1.4-13 4.6-3.4-3.2-7.8-4.7-13-4.6V30.5Z" fill="#f7fbf6"/>
+  <path d="M32 34.7v13.1M22.5 34.8c3.3.2 5.5 1 7.3 2.2m12.7-2.2c-3.3.2-5.5 1-7.3 2.2" fill="none" stroke="#75a88a" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

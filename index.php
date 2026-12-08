@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+define('MAVAMBO_APP', true);
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/auth_views.php';
@@ -67,7 +68,7 @@ try {
     $periodStart=$currentTerm['starts_on']??date('Y-01-01');$periodEnd=$currentTerm['ends_on']??date('Y-12-31');
     $feeTotals=['USD'=>0.0,'ZiG'=>0.0];$outstandingByCurrency=['USD'=>0.0,'ZiG'=>0.0];
     if ($dashboardCanSeeFinance) {
-        $feeStmt=$db->prepare("SELECT currency,SUM(amount) AS paid FROM fee_ledger WHERE transaction_type='Payment' AND transaction_date BETWEEN :start AND :end GROUP BY currency");$feeStmt->execute(['start'=>$periodStart,'end'=>$periodEnd]);
+        $feeStmt=$db->prepare("SELECT entry.currency,SUM(CASE WHEN entry.transaction_type='Payment' THEN entry.amount WHEN entry.reverses_id IS NOT NULL AND original.transaction_type='Payment' THEN -entry.amount ELSE 0 END) AS paid FROM fee_ledger entry LEFT JOIN fee_ledger original ON original.id=entry.reverses_id WHERE entry.transaction_date BETWEEN :start AND :end AND (entry.transaction_type='Payment' OR (entry.reverses_id IS NOT NULL AND original.transaction_type='Payment')) GROUP BY entry.currency");$feeStmt->execute(['start'=>$periodStart,'end'=>$periodEnd]);
         foreach($feeStmt->fetchAll() as $feeRow)$feeTotals[$feeRow['currency']]=(float)$feeRow['paid'];
         $outstandingStmt=$db->query("SELECT currency,COALESCE(SUM(CASE WHEN transaction_type='Payment' THEN -amount ELSE amount END),0) AS balance FROM fee_ledger GROUP BY currency");foreach($outstandingStmt->fetchAll() as $accountRow)$outstandingByCurrency[$accountRow['currency']]=(float)$accountRow['balance'];
     }
@@ -88,14 +89,15 @@ function esc($value): string { return htmlspecialchars((string)$value, ENT_QUOTE
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#143d35"><title><?= esc($pageTitles[$active]) ?> · Mavambo SchoolOS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mavambo-mark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/secure.css"><link rel="stylesheet" href="assets/workflows.css"><link rel="stylesheet" href="assets/readability.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/secure.css"><link rel="stylesheet" href="assets/workflows.css"><link rel="stylesheet" href="assets/readability.css"><link rel="stylesheet" href="assets/quality.css">
 </head>
 <body>
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><div class="brand-mark">M</div><div><strong>Mavambo</strong><span>SchoolOS</span></div><button class="mobile-close" id="closeNav" aria-label="Close navigation">×</button></div>
+    <div class="brand"><img class="brand-mark" src="assets/mavambo-mark.svg" alt=""><div><strong>Mavambo</strong><span>SchoolOS</span></div><button class="mobile-close" id="closeNav" aria-label="Close navigation">×</button></div>
     <div class="school-switch"><div class="school-crest">MS</div><div class="school-info"><b><?= esc($schoolDisplayName) ?></b><span><?= esc($schoolPlace) ?></span></div><span class="chevron">⌄</span></div>
     <div class="nav-label">SCHOOL</div>
     <nav class="nav-list">
@@ -112,6 +114,7 @@ function esc($value): string { return htmlspecialchars((string)$value, ENT_QUOTE
       <a class="nav-link <?= $active==='expenses'?'active':'' ?>" href="?page=expenses"><span class="nav-icon">⇩</span>Operating expenses</a>
       <?php endif; if (role_can_access_page($user['role'],'reports')): ?>
       <a class="nav-link <?= $active==='reports'?'active':'' ?>" href="?page=reports"><span class="nav-icon">▥</span>Reports</a>
+      <?php if (in_array($user['role'],['Administrator','Head'],true)): ?><a class="nav-link nav-sub-link <?= $active==='reports'&&($_GET['view']??'')==='census'?'active':'' ?>" href="?page=reports&amp;view=census"><span class="nav-icon">▦</span>School census prep</a><?php endif; ?>
       <?php endif; ?>
       <?php if (role_can_access_page($user['role'],'library')): ?><a class="nav-link <?= $active==='library'?'active':'' ?>" href="?page=library"><span class="nav-icon">▣</span>Library</a><?php endif; ?>
       <?php if (role_can_access_page($user['role'],'welfare')): ?><a class="nav-link <?= $active==='welfare'?'active':'' ?>" href="?page=welfare"><span class="nav-icon">♧</span>Welfare & discipline</a><?php endif; ?>
@@ -140,7 +143,7 @@ function esc($value): string { return htmlspecialchars((string)$value, ENT_QUOTE
       <?php if ($notice): ?><div class="alert alert-success"><?= esc($notice) ?></div><?php endif; ?>
       <?php if ($error): ?><div class="alert alert-error"><?= esc($error) ?></div><?php endif; ?>
       <?php if ($active === 'dashboard'): ?>
-        <div class="welcome-row"><div><div class="eyebrow"><?= esc(strtoupper(date('l, d F Y'))) ?> <span class="eyebrow-line"></span> <?= esc(strtoupper($termDisplay)) ?></div><h1>Good morning, <?= esc(explode(' ', $user['full_name'])[0]) ?> <span class="wave">✳</span></h1><p class="subheading">Here’s what’s happening at your school today.</p></div><?php if (in_array($user['role'],['Administrator','Head','Clerk'],true)): ?><button class="primary-button" onclick="window.location='?page=students&add=1'"><span>＋</span> Add a learner</button><?php endif; ?></div>
+        <div class="welcome-row"><div><div class="eyebrow"><?= esc(strtoupper(date('l, d F Y'))) ?> <span class="eyebrow-line"></span> <?= esc(strtoupper($termDisplay)) ?></div><h1>Good morning, <?= esc(explode(' ', $user['full_name'])[0]) ?> <img class="wave-mark" src="assets/mavambo-mark.svg" alt="" aria-hidden="true"></h1><p class="subheading">Here’s what’s happening at your school today.</p></div><?php if (in_array($user['role'],['Administrator','Head','Clerk'],true)): ?><a class="primary-button" href="?page=students&amp;add=1"><span>＋</span> Add a learner</a><?php endif; ?></div>
         <?php if(in_array($user['role'],['Administrator','Head','Clerk'],true)&&(!$currentTerm||$currentTermConflict)): ?><div class="alert alert-warn"><?php if($currentTermConflict): ?>More than one school term is marked current.<?php else: ?>No current school term is configured.<?php endif; ?> Learners cannot be enrolled until the term calendar is corrected.<?php if(role_can_access_page($user['role'],'academics')): ?> <a class="text-button" href="?page=academics&tab=terms">Open term settings →</a><?php else: ?> Contact an administrator or school head to set the current term.<?php endif; ?></div><?php endif; ?>
         <section class="stat-grid<?= $dashboardCanSeeFinance ? '' : ' dashboard-stat-grid-limited' ?>">
           <article class="stat-card"><div class="stat-top"><span class="stat-label">ENROLLED LEARNERS</span><span class="stat-icon green-icon">♧</span></div><div class="stat-value"><?= number_format($totalStudents) ?></div><div class="stat-foot"><span>Active records</span><span class="foot-detail">Forms 1–6</span></div></article>

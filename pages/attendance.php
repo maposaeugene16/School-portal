@@ -1,9 +1,9 @@
-<?php
+<?php if(!defined('MAVAMBO_APP')){http_response_code(404);exit;}
 $pdo=db();$attendanceDate=(string)($_GET['date']??date('Y-m-d'));if(!valid_school_date($attendanceDate))$attendanceDate=date('Y-m-d');$classId=filter_var($_GET['class_id']??null,FILTER_VALIDATE_INT);$canRecord=in_array($user['role'],['Administrator','Head','Teacher','Clerk'],true);
-$classSql="SELECT c.id,c.form_level,c.stream,c.academic_year,u.full_name AS class_teacher FROM class_groups c LEFT JOIN users u ON u.id=c.class_teacher_id WHERE c.academic_year=YEAR(CURDATE())";$classParams=[];
+$attendanceYear=(int)substr($attendanceDate,0,4);$classSql='SELECT c.id,c.form_level,c.stream,c.academic_year,u.full_name AS class_teacher FROM class_groups c LEFT JOIN users u ON u.id=c.class_teacher_id WHERE c.academic_year=:academic_year';$classParams=['academic_year'=>$attendanceYear];
 if($user['role']==='Teacher'){$classSql.=' AND c.class_teacher_id=:teacher_id';$classParams['teacher_id']=$user['id'];}
 $classSql.=' ORDER BY c.form_level,c.stream';$classStmt=$pdo->prepare($classSql);$classStmt->execute($classParams);$attendanceClasses=$classStmt->fetchAll();
-if(!$classId&&$attendanceClasses)$classId=(int)$attendanceClasses[0]['id'];
+if(!$attendanceClasses)$classId=null;elseif(!$classId||!in_array($classId,array_map(static fn(array $class):int=>(int)$class['id'],$attendanceClasses),true))$classId=(int)$attendanceClasses[0]['id'];
 $selectedClass=null;foreach($attendanceClasses as $c)if((int)$c['id']===$classId){$selectedClass=$c;break;}
 $roster=[];$totals=['Present'=>0,'Absent'=>0,'Late'=>0,'Excused'=>0];
 if($selectedClass){
@@ -15,7 +15,7 @@ $recorded=array_sum($totals);$unmarked=count($roster)-$recorded;
 ?>
 <div class="page-heading"><div><div class="eyebrow">DAILY REGISTER</div><h1>Attendance</h1><p class="subheading">Record presence, lateness and absence by class group.</p></div></div>
 <form class="attendance-filter panel" method="get" action="/"><input type="hidden" name="page" value="attendance"><label>Class group<select name="class_id" required><?php if(!$attendanceClasses): ?><option value="">No class groups for this year</option><?php endif; ?><?php foreach($attendanceClasses as $c): ?><option value="<?= (int)$c['id'] ?>" <?= (int)$c['id']===$classId?'selected':'' ?>>Form <?= (int)$c['form_level'] ?><?= h($c['stream']) ?> · <?= (int)$c['academic_year'] ?></option><?php endforeach; ?></select></label><label>Register date<input type="date" name="date" value="<?= h($attendanceDate) ?>" max="<?= date('Y-m-d') ?>" required></label><button class="outline-button">Open register</button><?php if($selectedClass&&$canRecord): ?><button class="primary-button" type="button" id="markAllPresent">Mark all present</button><?php endif; ?></form>
-<?php if(!$attendanceClasses): ?><section class="panel empty-state"><span class="empty-icon">◷</span><h2>No classes are assigned for <?= date('Y') ?></h2><p>Create this year’s form groups and assign class teachers in Academics before taking a register.</p><a class="primary-button" href="?page=academics&tab=classes">Set up classes</a></section>
+<?php if(!$attendanceClasses): ?><section class="panel empty-state"><span class="empty-icon">◷</span><h2>No classes are assigned for <?= (int)$attendanceYear ?></h2><p>Create form groups for this academic year in Academics before taking a register.</p><a class="primary-button" href="?page=academics&tab=classes">Set up classes</a></section>
 <?php elseif(!$selectedClass): ?><div class="alert alert-warn">This class is not available to your account. Ask an administrator to assign you as its class teacher.</div>
 <?php else: ?>
   <div class="stat-strip attendance-stats"><div><span>Present</span><b><?= $totals['Present'] ?></b></div><div><span>Absent</span><b><?= $totals['Absent'] ?></b></div><div><span>Late / excused</span><b><?= $totals['Late']+$totals['Excused'] ?></b></div><div><span>Unmarked</span><b><?= $unmarked ?></b></div></div>

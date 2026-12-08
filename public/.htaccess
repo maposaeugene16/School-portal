@@ -1,0 +1,8 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(pages|includes|database)(/|$) - [R=404,L]
+RewriteRule ^actions/([A-Za-z0-9_-]+\.php)$ actions/index.php?file=$1 [QSA,L]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.php [QSA,L]

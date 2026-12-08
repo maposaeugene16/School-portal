@@ -1,4 +1,4 @@
-<?php
+<?php if(!defined('MAVAMBO_APP')){http_response_code(404);exit;}
 $pdo = db();
 $categories = ['Utilities','Repairs and maintenance','Learning materials','Transport','Food and boarding','Examinations','Administration','Communication','Security','Other'];
 $statuses = ['Submitted','Approved','Rejected','Paid'];

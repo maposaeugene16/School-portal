@@ -23,6 +23,7 @@ function export_csv_cell(mixed $value):string{
 header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="exam-register-'.$session['exam_year'].'-'.$session['level'].'-'.$id.'.csv"');
 header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store, private');
 $out=fopen('php://output','wb');fwrite($out,"\xEF\xBB\xBF");
 $headers=['Centre number','Exam year','Level','Session','Entry type','Candidate number','Admission number','Surname','First names','Date of birth','Sex','National ID','Nationality','Candidate type','Payment type','Special requirements','Subject code','Subject name','Repeat subject','Previous year','Previous centre number','Previous candidate number','Local entry status','Withdrawal reason'];
 fputcsv($out,$headers);
