@@ -16,6 +16,14 @@ For a fresh database, import `database/schema.sql`. Existing installations apply
 
 Connection values can be set with `SCHOOL_DB_HOST`, `SCHOOL_DB_PORT`, `SCHOOL_DB_NAME`, `SCHOOL_DB_USER`, and `SCHOOL_DB_PASSWORD`. A git-ignored `config.local.php` can hold local development credentials. Environment variables take precedence.
 
+## Deploying on Vercel
+
+Vercel must run PHP for this project; it cannot serve PHP source as a static file. The repository includes a FrankenPHP `Dockerfile` and `Caddyfile`; Vercel detects a root-level Dockerfile and selects the **Container** preset when no other framework preset is active. Keep the Vercel project root at the repository root and redeploy the latest commit. If the project already has another preset, switch its Framework Preset to **Container**. The public document root is `/app/public`; the PHP app itself stays outside that web root.
+
+Before enabling real school accounts, provision a managed MySQL/MariaDB database that accepts connections from the deployment, import `database/schema.sql` and every required migration, and add these as encrypted Vercel Project Environment Variables for **Production** (and Preview only if needed): `SCHOOL_DB_HOST`, `SCHOOL_DB_PORT`, `SCHOOL_DB_NAME`, `SCHOOL_DB_USER`, and `SCHOOL_DB_PASSWORD`. Do not use `127.0.0.1`, XAMPP's local database, or the `root` account: in Vercel, localhost refers to the deployed container. Use a restricted database account and a strong password. Set `SCHOOL_APP_ENV=production`; only set `SCHOOL_SETUP_KEY` temporarily if the empty database requires first-admin setup, then remove it. Redeploy after changing environment variables.
+
+Vercel's container filesystem is temporary and each PHP container has its own file sessions. Configure a shared, durable session store before relying on logins at scale; the current app uses PHP file sessions, so this deployment is suitable for a technical preview until session storage is made shared. Keep private records and backups in managed database/object storage, not in the container. HTTPS is supplied by Vercel; production mode marks the session cookie secure. Never commit database credentials, backups, or real learner data.
+
 ## Current modules
 
 - Secure first-administrator setup, password login with session and database-backed rate limits, logout, role checks, session hardening, CSRF protection, browser security headers and private/no-store dynamic responses

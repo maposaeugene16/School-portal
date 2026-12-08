@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+config.local.php
+*.log
+database/
+README.md
+server-router.php
+start-portal.ps1
+Start Mavambo Portal.vbs
